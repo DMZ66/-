@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f43f74">
+  <meta name="description" content="拖动八种可爱头像，连成三个或更多，完成今日心动挑战！">
+  <title>国民女友消消乐</title>
+  <style>
+    :root{
+      --ink:#272036;--muted:#81768a;--pink:#f43f74;--deep:#d8235c;
+      --glass:rgba(255,255,255,.76)
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+    body{
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 18% 8%,rgba(255,255,255,.95) 0 8%,transparent 31%),
+        linear-gradient(135deg,#ffe8f0,#f2e9ff 53%,#e6efff);
+      overflow-x:hidden
+    }
+    button{font:inherit}
+    .shell{min-height:100vh;display:grid;place-items:center;padding:28px;position:relative;overflow:hidden}
+    .orb{position:fixed;border-radius:50%;pointer-events:none;filter:blur(3px)}
+    .orb.a{width:300px;height:300px;left:-120px;top:-90px;background:rgba(255,112,163,.2)}
+    .orb.b{width:420px;height:420px;right:-160px;bottom:-190px;background:rgba(110,93,230,.16)}
+    .card{
+      width:min(1080px,100%);padding:24px 28px 28px;border:1px solid rgba(255,255,255,.95);
+      border-radius:32px;background:var(--glass);backdrop-filter:blur(22px);
+      box-shadow:0 30px 80px rgba(75,48,94,.18),inset 0 1px #fff;position:relative
+    }
+    header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:0 5px 18px;border-bottom:1px solid rgba(91,65,106,.1)}
+    .eyebrow{margin:0 0 5px;color:var(--deep);font-size:11px;font-weight:900;letter-spacing:.2em}
+    h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1;letter-spacing:-.06em}
+    h1 span{color:var(--pink);margin-left:8px}
+    .reset{
+      padding:10px 16px;border:1px solid rgba(244,63,116,.2);border-radius:999px;
+      color:var(--deep);background:rgba(255,255,255,.84);font-weight:800;cursor:pointer
+    }
+    .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;padding-top:24px}
+    aside{
+      align-self:start;padding:18px;border:1px solid #fff;border-radius:23px;
+      background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(255,245,250,.84));
+      box-shadow:0 14px 35px rgba(96,63,105,.09)
+    }
+    .mission{display:flex;gap:11px;align-items:center;padding-bottom:17px;border-bottom:1px dashed #e9dfe8}
+    .heart{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;color:#fff;background:linear-gradient(145deg,#ff6b94,#e72e68);box-shadow:0 7px 15px rgba(244,63,116,.3)}
+    small{color:var(--muted);font-size:11px}
+    .mission small,.mission strong{display:block}.mission strong{margin-top:3px}
+    .target{display:flex;justify-content:space-between;align-items:end;margin:20px 0 9px}
+    .target b{color:var(--deep);font-size:23px}
+    .track{height:9px;padding:2px;border-radius:99px;background:#eee7ef;overflow:hidden}
+    .track div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff845f,#ef3777);transition:width .35s}
+    .remain{margin:8px 0 20px;text-align:right;color:var(--muted);font-size:11px}
+    .remain b{color:var(--deep)}
+    .how{padding:13px;border-radius:16px;background:#f7f2fa;font-size:12px}
+    .how p{margin:7px 0 0;color:#766d7e;font-size:11px;line-height:1.45}
+    .colors{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:16px}
+    .colors i{height:7px;border-radius:99px}
+    .play{min-width:0;display:flex;flex-direction:column;align-items:center}
+    .stats{width:min(100%,570px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:-10px;z-index:2}
+    .stat{padding:11px 18px;border-radius:18px 0 0 18px;background:rgba(255,255,255,.92);box-shadow:0 6px 22px rgba(70,40,90,.09)}
+    .stat small,.stat b{display:block}.stat b{margin-top:2px;font-size:21px}
+    .stat.right{text-align:right;border-radius:0 18px 18px 0}
+    .moves{width:106px;text-align:center;z-index:3}
+    .moves b{display:grid;place-items:center;width:62px;height:62px;margin:0 auto -5px;border:5px solid #fff;border-radius:50%;color:#fff;background:linear-gradient(145deg,#7354db,#5535ba);box-shadow:0 9px 22px rgba(91,57,194,.32);font-size:25px}
+    .moves span{display:inline-block;padding:4px 10px;border-radius:99px;color:#fff;background:#5939ba;font-size:10px;font-weight:800}
+    .board-wrap{position:relative;width:min(100%,590px);padding:22px;border:1px solid #fff;border-radius:29px;background:linear-gradient(145deg,rgba(105,75,140,.19),rgba(245,95,145,.12)),rgba(255,255,255,.5);box-shadow:inset 0 0 30px rgba(101,62,121,.1),0 18px 45px rgba(69,41,88,.12)}
+    .board{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;user-select:none}
+    .tile{
+      position:relative;aspect-ratio:1;min-width:0;padding:0;border:4px solid var(--c);
+      border-radius:21%;background:var(--c);overflow:hidden;cursor:grab;touch-action:none;
+      box-shadow:0 4px 0 color-mix(in srgb,var(--c),#000 22%),0 7px 12px rgba(49,31,58,.18);
+      transition:transform .16s,opacity .16s,box-shadow .16s
+    }
+    .tile:hover{transform:translateY(-2px) scale(1.035);z-index:2}
+    .tile img{width:100%;height:100%;display:block;object-fit:cover;border-radius:14%;pointer-events:none}
+    .tile:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 2px 2px rgba(255,255,255,.55)}
+    .tile.selected{transform:scale(1.1) rotate(-2deg);z-index:4;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--c),0 12px 22px rgba(47,28,58,.32)}
+    .tile.clear{animation:pop .28s ease forwards}.tile.bad{animation:shake .24s}
+    @keyframes pop{45%{transform:scale(1.2) rotate(5deg);filter:brightness(1.3)}100%{transform:scale(.2);opacity:0}}
+    @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+    .banner{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);padding:10px 22px;border:4px solid #fff;border-radius:99px;color:#fff;background:linear-gradient(145deg,#ff7a40,#e92f77);box-shadow:0 12px 30px rgba(201,37,101,.35);font-size:26px;font-weight:900;pointer-events:none;animation:in .35s}
+    @keyframes in{from{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(-10deg)}}
+    .tip{margin:15px 0 0;color:#766d7e;font-size:12px}.tip span{display:inline-grid;place-items:center;width:25px;height:25px;margin-right:6px;border-radius:50%;color:#fff;background:#ff5c8a}
+    .modal{position:fixed;z-index:30;inset:0;display:none;place-items:center;padding:24px;background:rgba(42,24,55,.46);backdrop-filter:blur(8px)}
+    .modal.show{display:grid}
+    .result{width:min(390px,100%);padding:32px;border:1px solid #fff;border-radius:32px;text-align:center;background:linear-gradient(160deg,#fff,#fff1f6);box-shadow:0 30px 80px rgba(33,19,46,.35)}
+    .badge{display:grid;place-items:center;width:74px;height:74px;margin:-68px auto 16px;border:6px solid #fff;border-radius:50%;color:#fff;background:linear-gradient(145deg,#ff7a94,#df255e);font-size:24px;font-weight:900}
+    .result p{margin:0 0 4px;color:var(--deep);font-size:12px;font-weight:900;letter-spacing:.18em}
+    .result h2{margin:0;font-size:34px}.final{margin:24px 0;padding:13px;border-radius:15px;color:var(--muted);background:#f7edf3}.final b{color:var(--deep);font-size:22px}
+    .result button{width:100%;padding:14px;border:0;border-radius:15px;color:#fff;background:linear-gradient(100deg,#f44b7d,#d92660);font-weight:900;cursor:pointer}
+    @media(max-width:820px){.shell{padding:16px;place-items:start center}.card{padding:20px}.layout{grid-template-columns:1fr;gap:18px}aside{display:grid;grid-template-columns:1.1fr 1fr;gap:0 18px}.track,.remain,.colors{grid-column:1}.how{grid-column:2;grid-row:1/5}}
+    @media(max-width:540px){.shell{padding:8px}.card{padding:15px 10px 18px;border-radius:22px}.reset{padding:8px 10px;font-size:12px}.eyebrow{font-size:9px;letter-spacing:.1em}aside{display:none}.layout{padding-top:20px}.board-wrap{padding:10px}.board{gap:4px}.tile{border-width:3px}.stats{width:calc(100% - 12px)}.stat{padding:9px 10px}.stat b{font-size:16px}.moves{width:80px}.moves b{width:54px;height:54px;font-size:21px}}
+    @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="orb a"></div><div class="orb b"></div>
+    <section class="card">
+      <header>
+        <div><p class="eyebrow">心动挑战 · LEVEL 01</p><h1>国民女友<span>消消乐</span></h1></div>
+        <button class="reset" id="reset">↻ 重新开始</button>
+      </header>
+      <div class="layout">
+        <aside>
+          <div class="mission"><span class="heart">♥</span><div><small>今日任务</small><strong>收集心动值</strong></div></div>
+          <div class="target"><small>目标分数</small><b>2,200</b></div>
+          <div class="track"><div id="progress"></div></div>
+          <p class="remain">还差 <b id="remain">2,200</b> 分</p>
+          <div class="how"><strong>怎么玩？</strong><p>拖动头像，与相邻头像交换位置。</p><p>横向或竖向连成 3 个即可消除。</p></div>
+          <div class="colors" id="colors"></div>
+        </aside>
+        <section class="play">
+          <div class="stats">
+            <div class="stat"><small>当前得分</small><b id="score">0</b></div>
+            <div class="moves"><b id="moves">26</b><span>剩余步数</span></div>
+            <div class="stat right"><small>最高纪录</small><b id="best">0</b></div>
+          </div>
+          <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="7乘7消消乐棋盘"></div></div>
+          <p class="tip"><span>↔</span>拖动交换 · 三个相连 · 自动连消</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="result"><div class="badge" id="badge">♥</div><p id="resultLabel">任务完成</p><h2 id="resultTitle">心动通关！</h2><div class="final">本局得分 <b id="finalScore">0</b></div><button id="again">再玩一局</button></div>
+  </div>
+  <script>
+    (() => {
+      const SIZE=7,TYPES=8,TARGET=2200,START=26;
+      const COLORS=["#ff3b6b","#2166f3","#13a86b","#7c3aed","#f06a13","#0097a7","#db2aa5","#d6a600"];
+      const LABELS=["比心","OK","耶","拜拜","晚安","惊讶","调皮","飞吻"];
+      const $=s=>document.querySelector(s), boardEl=$("#board"), wrap=$(".board-wrap");
+      let board=[],score=0,moves=START,best=Number(localStorage.getItem("girlfriend-match-best")||0);
+      let selected=null,busy=false,state="playing",uid=1,drag=null,suppress=false;
+      const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+      const tile=(type=Math.floor(Math.random()*TYPES))=>({id:uid++,type});
+      const swap=(b,a,c)=>{const n=[...b];[n[a],n[c]]=[n[c],n[a]];return n};
+      const adjacent=(a,b)=>Math.abs(Math.floor(a/SIZE)-Math.floor(b/SIZE))+Math.abs(a%SIZE-b%SIZE)===1;
+      function matches(b){
+        const out=new Set;
+        for(let r=0;r<SIZE;r++){let s=0;for(let c=1;c<=SIZE;c++){const same=c<SIZE&&b[r*SIZE+c]?.type===b[r*SIZE+s]?.type;if(!same){if(c-s>=3)for(let x=s;x<c;x++)out.add(r*SIZE+x);s=c}}}
+        for(let c=0;c<SIZE;c++){let s=0;for(let r=1;r<=SIZE;r++){const same=r<SIZE&&b[r*SIZE+c]?.type===b[s*SIZE+c]?.type;if(!same){if(r-s>=3)for(let y=s;y<r;y++)out.add(y*SIZE+c);s=r}}}
+        return out
+      }
+      function possible(b){
+        for(let i=0;i<b.length;i++){const r=i%SIZE<SIZE-1?i+1:-1,d=i+SIZE<b.length?i+SIZE:-1;if(r>=0&&matches(swap(b,i,r)).size)return true;if(d>=0&&matches(swap(b,i,d)).size)return true}
+        return false
+      }
+      function fresh(){
+        for(let tries=0;tries<200;tries++){
+          const b=[];
+          for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){let t=Math.floor(Math.random()*TYPES);while((c>=2&&b[r*SIZE+c-1]?.type===t&&b[r*SIZE+c-2]?.type===t)||(r>=2&&b[(r-1)*SIZE+c]?.type===t&&b[(r-2)*SIZE+c]?.type===t))t=Math.floor(Math.random()*TYPES);b.push(tile(t))}
+          if(possible(b))return b
+        }
+        return Array.from({length:SIZE*SIZE},()=>tile())
+      }
+      function collapse(b){
+        const n=Array(SIZE*SIZE).fill(null);
+        for(let c=0;c<SIZE;c++){let w=SIZE-1;for(let r=SIZE-1;r>=0;r--)if(b[r*SIZE+c])n[w--*SIZE+c]=b[r*SIZE+c];while(w>=0)n[w--*SIZE+c]=tile()}
+        return n
+      }
+      function update(){
+        $("#score").textContent=score.toLocaleString();$("#moves").textContent=moves;$("#best").textContent=best.toLocaleString();
+        $("#remain").textContent=Math.max(0,TARGET-score).toLocaleString();$("#progress").style.width=Math.min(100,score/TARGET*100)+"%"
+      }
+      function render(clear=new Set,bad=new Set){
+        boardEl.innerHTML="";
+        board.forEach((t,i)=>{
+          const b=document.createElement("button");b.className="tile"+(selected===i?" selected":"")+(clear.has(i)?" clear":"")+(bad.has(i)?" bad":"");
+          b.style.setProperty("--c",COLORS[t.type]);b.dataset.i=i;b.setAttribute("role","gridcell");b.setAttribute("aria-label",`${LABELS[t.type]}头像，第${Math.floor(i/SIZE)+1}行第${i%SIZE+1}列`);
+          b.innerHTML=`<img src="game/xh${t.type+1}.jpg" alt="" draggable="false">`;
+          b.addEventListener("click",()=>choose(i));
+          b.addEventListener("pointerdown",e=>{drag={i,x:e.clientX,y:e.clientY};b.setPointerCapture(e.pointerId)});
+          b.addEventListener("pointerup",e=>finish(i,e.clientX,e.clientY));
+          b.addEventListener("pointercancel",()=>drag=null);boardEl.appendChild(b)
+        });update()
+      }
+      function banner(text,shuffle=false){
+        const el=document.createElement("div");el.className="banner";if(shuffle)el.style.background="linear-gradient(145deg,#6e5be7,#4325a4)";el.textContent=text;wrap.appendChild(el);return el
+      }
+      async function resolve(start){
+        let work=start,chain=1,m=matches(work);
+        while(m.size){
+          const label=chain>1?banner(chain+" 连击！"):null;render(m);await sleep(260);
+          const holes=[...work];m.forEach(i=>holes[i]=null);score+=m.size*100*chain;if(score>best){best=score;localStorage.setItem("girlfriend-match-best",best)}
+          work=collapse(holes);board=work;render();if(label)label.remove();await sleep(280);chain++;m=matches(work)
+        }
+        if(!possible(work)){const l=banner("重新洗牌",true);await sleep(420);board=work=fresh();render();l.remove()}
+        busy=false;finishState()
+      }
+      async function trySwap(a,b){
+        if(busy||state!=="playing"||!adjacent(a,b))return;
+        selected=null;const old=board,next=swap(board,a,b);board=next;busy=true;render();
+        if(!matches(next).size){render(new Set,new Set([a,b]));await sleep(260);board=old;busy=false;render();return}
+        moves--;update();await sleep(150);await resolve(next)
+      }
+      function choose(i){
+        if(suppress){suppress=false;return}if(busy||state!=="playing")return;
+        if(selected===null)selected=i;else if(selected===i)selected=null;else if(adjacent(selected,i)){trySwap(selected,i);return}else selected=i;render()
+      }
+      function finish(i,x,y){
+        if(!drag||drag.i!==i)return;const dx=x-drag.x,dy=y-drag.y;drag=null;if(Math.max(Math.abs(dx),Math.abs(dy))<14)return;suppress=true;
+        let to=i;if(Math.abs(dx)>Math.abs(dy)){if(dx>0&&i%SIZE<SIZE-1)to=i+1;if(dx<0&&i%SIZE>0)to=i-1}else{if(dy>0&&i+SIZE<board.length)to=i+SIZE;if(dy<0&&i-SIZE>=0)to=i-SIZE}if(to!==i)trySwap(i,to)
+      }
+      function finishState(){
+        if(score<TARGET&&moves>0)return;state=score>=TARGET?"won":"lost";
+        $("#badge").textContent=state==="won"?"♥":"再来";$("#resultLabel").textContent=state==="won"?"任务完成":"步数用完啦";
+        $("#resultTitle").textContent=state==="won"?"心动通关！":"差一点点！";$("#finalScore").textContent=score.toLocaleString();$("#modal").classList.add("show")
+      }
+      function reset(){
+        board=fresh();score=0;moves=START;selected=null;busy=false;state="playing";$("#modal").classList.remove("show");render()
+      }
+      COLORS.forEach(c=>{const i=document.createElement("i");i.style.background=c;$("#colors").appendChild(i)});
+      $("#reset").onclick=reset;$("#again").onclick=reset;$("#best").textContent=best.toLocaleString();reset()
+    })();
+  </script>
+</body>
+</html>
